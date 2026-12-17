@@ -8,7 +8,7 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 final class BankPaymentsService {
     private const SYSTEM=[
         'conductor'=>['CONDUCTOR'],'disco'=>['DISCO','VEHICULO','CARRO'],'fecha_obligacion'=>['FECHADEOBLIGACION','FECHAOBLIGACION'],
-        'ruta'=>['RUTA','LINEA'],'valor_dia'=>['VALORDELDIA','VALORDIA'],'valor_total_exportado'=>['VALORTOTAL','TOTAL'],
+        'ruta'=>['RUTA','LINEA'],'valor_dia'=>['VALORDELDIA','VALORDIA'],'valor_total_exportado'=>['VALORTOTAL','TOTAL','VALORORIGINALDELPAGO'],
         'fecha_registro'=>['FECHADEREGISTRO','FECHAREGISTRO'],'estado'=>['ESTADO'],'banco'=>['BANCO'],
         'comprobante_original'=>['NDECOMPROBANTE','NUMERODECOMPROBANTE','NRODECOMPROBANTE','COMPROBANTE','DOCUMENTO'],
         'motivo'=>['MOTIVO','OBSERVACION','OBSERVACIONES']];
@@ -75,7 +75,7 @@ final class BankPaymentsService {
                 $p['valor_dia']??=0;$p['estado']=$p['estado']?:'SIN ESTADO';$p['banco']=$p['banco']?:'SIN ASIGNAR';$payments[]=$p;
             }
         }
-        if(!$payments)throw new \RuntimeException('No se encontraron pagos conciliables. Revisa las columnas Disco, Fecha de obligación, Valor del día, Valor total, Estado, Banco y N.º de comprobante.');
+        if(!$payments)throw new \RuntimeException('No se encontraron pagos conciliables. Revisa las columnas Disco, Fecha de obligación, Valor del día, Valor total (o Valor original del pago), Estado, Banco y N.º de comprobante.');
         return $payments;
     }
     public static function readBanks(array $files): array {

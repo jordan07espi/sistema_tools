@@ -79,6 +79,11 @@ final class BankPaymentsExportService {
             foreach([12,20,14,14,42,12,42,16,20] as $j=>$width)$consolidated->getColumnDimension(Coordinate::stringFromColumnIndex($j+1))->setWidth($width);
 
             self::title($missing,9,'COMPROBANTES DEL SISTEMA NO ENCONTRADOS EN LOS ESTADOS DE CUENTA');self::header($missing,3,['Disco','Fecha de obligación','Fecha de registro','Valor total','Estado','Banco','N.º de comprobante','Posible documento bancario','Revisión sugerida']);
+            // Agrupar sugerencias al final, conservando el orden original dentro de cada grupo.
+            $absent=array_merge(
+                array_values(array_filter($absent,fn($i)=>!$i['posibles_tipeo'])),
+                array_values(array_filter($absent,fn($i)=>(bool)$i['posibles_tipeo']))
+            );
             foreach($absent as $j=>$i){$g=$i['grupo'];$r=$j+4;$documents=[];$details=[];
                 foreach($i['posibles_tipeo'] as [$m,$distance]){$documents[]=$m['documento_original'];$details[]='Posible error de tipeo: difiere en '.$distance.' '.($distance===1?'dígito':'dígitos').'. Movimiento bancario del '.($m['fecha']?date('d/m/Y',strtotime($m['fecha'])):'sin fecha').' por $'.number_format($m['monto']/100,2,'.','').'.';}
                 self::row($missing,$r,[$g['discos'],$g['fechas_obligacion'],$g['fechas_registro'],$g['valor_total']/100,$g['estado'],$g['banco'],$g['comprobante_original'],implode(' / ',$documents),implode("\n",$details)]);
