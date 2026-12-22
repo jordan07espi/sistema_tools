@@ -22,7 +22,7 @@ $oldBack='LINEA 18.-  TERMINAL TERRESTRE - VIA QUEVEDO KM 7/8';
 $codes=[['RUTA','CODIGO','CODIGO SDF','CODIGO SF','CODIGO DF','codRuta'],[$oldOut,'OLD','','','','OLD']];
 $settings=['day'=>'LUNES','corridor'=>'Quevedo','start_date'=>'2026-12-28'];
 // Deliberadamente en orden inverso; el CSV debe ordenar los sentidos.
-$rows=array_merge([['SEMANA DEL 28 DE DICIEMBRE AL 03 DE ENERO DEL 2027']],block($back,13),block($out,15,true),block('LINEA 19 BY PASS',3));
+$rows=array_merge([['SEMANA DEL 28 DE DICIEMBRE AL 03 DE ENERO DEL 2027']],block($back,13),block($out,15,true),block('LINEA 19 BY PASS',4));
 $legacyGroups=['groups'=>['LINEA 18'=>['filename'=>'LINEA 18.csv','routes'=>[$oldOut,$oldBack]]]];
 foreach(['LUNES'=>['LV','2026-12-28','Lunes - Viernes'],'SABADO'=>['S','2027-01-02','Sábado'],'DOMINGO'=>['D','2027-01-03','Domingo']] as $day=>[$suffix,$date,$schedule]){
     foreach([[], $legacyGroups] as $config){
@@ -37,11 +37,11 @@ foreach(['LUNES'=>['LV','2026-12-28','Lunes - Viernes'],'SABADO'=>['S','2027-01-
         ensure(str_contains($csv,'turno;26;L18;EJE013'),'Último Tab 26 con dos reservas finales omitidas');
         $csv19=$res['files']['LINEA 19 BY PASS.csv'];
         ensure(str_contains($csv19,'flota;;;L19'.$suffix),'Código L19');
-        ensure(substr_count($csv19,'turno;')===3 && str_contains($csv19,'turno;3;L19;EJE003'),'L19 tres turnos');
+        ensure(substr_count($csv19,'turno;')===4 && str_contains($csv19,'turno;4;L19;EJE004'),'L19 cuatro turnos');
         ensure(!$res['warnings'],'28 posiciones sin advertencia');
     }
 }
-$legacyRows=array_merge(block($oldBack,13),block($oldOut,15,true),block('LINEA 19 BY PASS',3));
+$legacyRows=array_merge(block($oldBack,13),block($oldOut,15,true),block('LINEA 19 BY PASS',4));
 ensure(R::generate($legacyRows,$codes,$settings)['files']===R::generate($rows,$codes,$settings)['files'],'Nombres antiguos compatibles');
 $short=array_merge(block($out,14),block($back,13));
 ensure(!R::generate($short,$codes,$settings)['warnings'],'La cantidad de turnos depende del día, sin exigir 28');
@@ -50,6 +50,6 @@ $interior=block($out,15);$interior[6][1]='RH';
 $res=R::generate(array_merge($interior,block($back,13)),$codes,$settings);
 ensure(!str_contains($res['files']['LINEA 18.csv'],'turno;5;'),'Reserva interior no exportada');
 ensure(str_contains($res['files']['LINEA 18.csv'],'turno;16;L18;EJE088'),'Bloque completo mantiene continuación 16');
-$missing=array_merge(block($out,15),block('LINEA 19 BY PASS',3));
+$missing=array_merge(block($out,15),block('LINEA 19 BY PASS',4));
 ensure(!isset(R::generate($missing,$codes,$settings)['files']['LINEA 18.csv']),'No emitir unificación incompleta');
 echo "OK: líneas 18/19, alias, grupos antiguos, reservas, fines de semana y cambio de año.\n";

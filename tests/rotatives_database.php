@@ -20,7 +20,7 @@ try {
     $santa=RotativoService::runWithDatabase($path,array_merge($settings,['day'=>'TODOS','corridor'=>'Santa Martha']));
     ensure(count($santa['files'])===14&&$santa['days']===7,'Semana Santa Martha');
     foreach($santa['files'] as $name=>$csv)if(str_ends_with($name,'LINEA 19 BY PASS.csv')){
-        ensure(str_contains($csv,'turno;4;L19;EJE088')&&str_contains($csv,'turno;6;L19;EJE003'),'L19 Santa Martha Tabs 4–6 todos los días');
+        ensure(str_contains($csv,'turno;5;L19;EJE088')&&str_contains($csv,'turno;8;L19;EJE004'),'L19 Santa Martha Tabs 5–8 todos los días');
         ensure(!str_contains($csv,'turno;1;L19;'),'Santa Martha no reinicia L19 en 1');
     }
     $zipPath=tempnam(sys_get_temp_dir(),'rotatives_zip_');

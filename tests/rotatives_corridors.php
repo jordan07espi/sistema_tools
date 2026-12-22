@@ -7,9 +7,16 @@ $dir=dirname(__DIR__).'/storage/minutes_validation/';
 $cases=json_decode(file_get_contents($dir.'rotatives_corridors.json'),true,512,JSON_THROW_ON_ERROR);
 $rules=RouteRepository::settings()['rules'];
 foreach($cases as $i=>$case){
+    // El Python anterior solo aporta la cabecera para la línea 19.
+    if($case['filename']==='LINEA 19 BY PASS.csv'){
+        $offset=$case['settings']['corridor']==='QUEVEDO'?0:4;
+        $buses=$case['rows'][2][1]==='RH'?[3=>'088',4=>'014']:[1=>'011',2=>'012',3=>'013',4=>'014'];
+        $case['expected']=explode('turno;',$case['expected'],2)[0];
+        foreach($buses as $tab=>$bus)$case['expected'].='turno;'.($offset+$tab).";L19;EJE$bus\n";
+    }
     foreach([[],['rules'=>$rules]] as $config){
         $result=RotativoService::generate($case['rows'],$case['codes'],$case['settings'],$config);
-        assertCorridor(($result['files'][$case['filename']]??null)===$case['expected'],'CSV completo contra Python, caso '.$i.' '.json_encode($case['settings']));
+        assertCorridor(($result['files'][$case['filename']]??null)===$case['expected'],'CSV completo, caso '.$i.' '.json_encode($case['settings']));
     }
 }
 $before=RouteRepository::settings();ob_start();require dirname(__DIR__).'/bin/upgrade_rotatives_corridors.php';ob_end_clean();assertCorridor($before===RouteRepository::settings(),'Migración idempotente');
@@ -24,4 +31,4 @@ foreach($expected as $line){
         assertCorridor($found,'Punto encontrado '.$p['name']);$points++;
     }
 }
-echo 'OK: '.count($cases).' CSV idénticos a Python, con reglas internas y MySQL; migración idempotente. '.count($expected).' líneas, '.$aliases.' rutas y '.$points." puntos cotejados con el Excel actual.\n";
+echo 'OK: '.count($cases).' CSV verificados con reglas internas y MySQL; migración idempotente. '.count($expected).' líneas, '.$aliases.' rutas y '.$points." puntos cotejados con el Excel actual.\n";

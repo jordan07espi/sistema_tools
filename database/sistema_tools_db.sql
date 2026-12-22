@@ -197,7 +197,8 @@ CREATE TABLE `corridor_rules` (
 INSERT INTO `corridor_rules` (`id`, `corridor`, `route_prefix`, `tab_start`, `tab_end`) VALUES
 (1, 'Quevedo', 'LINEA 23A', 4, 6),
 (2, 'Santa Martha', 'LINEA 23B', 6, 10),
-(4, 'Santa Martha', 'LINEA 19', 4, 6);
+(4, 'Santa Martha', 'LINEA 19', 5, 8),
+(5, 'Quevedo', 'LINEA 19', 1, 4);
 
 -- --------------------------------------------------------
 
