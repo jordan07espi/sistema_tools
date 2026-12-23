@@ -17,11 +17,24 @@ foreach($reference['cases'] as $i=>$case){
     $output=$dir.'/php_'.$i.'.xlsx';$metrics=F::run($planning,$details,$output);
     foreach($case['metrics'] as $key=>$value)checkFleet($metrics[$key]==$value,"Caso {$i}: métrica {$key} diferente");
     $book=IOFactory::load($output);$ws=$book->getActiveSheet();
-    foreach($case['cells'] as [$r,$c,$value])checkFleet($ws->getCell([$c,$r])->getValue()===$value,"Caso {$i}: pasajeros diferentes en {$r},{$c}");
+    $rows=[];
+    foreach($plan['blocks'] as $index=>$block){
+        $route=$case['summary'][$index];
+        $last=$block['end']+2+$index;
+        for($r=$block['start']+1;$r<=$block['end']+1;$r++)$rows[$r]=$r+$index;
+        checkFleet(trim($ws->getCell('A'.($block['title']+1+$index))->getValue())===$route['RUTA'],'Título de ruta');
+        foreach(F::DAYS as $d=>$day){
+            checkFleet($ws->getCell([3*$d+1,$last])->getValue()==='TOTAL','Etiqueta de total');
+            checkFleet($ws->getCell([3*$d+3,$last])->getValue()===$route[$day]['total_pasajeros'],'Total de '.$day);
+        }
+        checkFleet(abs($ws->getCell("V$last")->getValue()-$route['PROMEDIO_SEMANA'])<0.00001,'Promedio por turno');
+        checkFleet(abs($ws->getCell("W$last")->getValue()-$route['TOTAL_SEMANA']/7)<0.00001,'Promedio por día');
+    }
+    foreach($case['cells'] as [$r,$c,$value])checkFleet($ws->getCell([$c,$rows[$r]??$r])->getValue()===$value,"Caso {$i}: pasajeros diferentes en {$r},{$c}");
     checkFleet($book->getSheetByName('RESUMEN')!==null && $book->getSheetByName('CONTROL')!==null,'Hojas de salida');
-    checkFleet($ws->getHighestDataRow()<=$plan['cut'],'Se eliminó PARADA OBLIGATORIA');
+    checkFleet($ws->getHighestDataRow()===$plan['cut']+count($plan['blocks']),'Última fila de totales');
     foreach($result['cells'] as $entry){
-        $cell=[$entry['col'],$entry['row']];
+        $cell=[$entry['col'],$rows[$entry['row']]];
         $color=['REAL'=>'E2F0D9','ESTIMADO'=>'FFF2CC','SIN DATOS'=>'F4CCCC'][$entry['state']];
         checkFleet($ws->getStyle($cell)->getFill()->getStartColor()->getRGB()===$color,'Color de trazabilidad');
     }

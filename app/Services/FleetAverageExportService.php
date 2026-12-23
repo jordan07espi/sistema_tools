@@ -26,7 +26,7 @@ final class FleetAverageExportService {
         $old=$book->getSheetByName($name);if($old)$book->removeSheetByIndex($book->getIndex($old));
         return $book->createSheet()->setTitle($name);
     }
-    private static function planning(Worksheet $ws,array $plan,array $cells): void {
+    private static function planning(Worksheet $ws,array $plan,array $cells,array $summary): void {
         $cut=$plan['cut'];$merges=[];$widths=[];
         foreach($ws->getMergeCells() as $range){
             [$min,$max]=Coordinate::rangeBoundaries($range);
@@ -59,17 +59,45 @@ final class FleetAverageExportService {
                 self::text($ws,$cell,$text."\nTURNO | BUS | PASAJEROS");
                 $ws->getStyle($cell)->getAlignment()->setWrapText(true)->setHorizontal(Alignment::HORIZONTAL_CENTER)->setVertical(Alignment::VERTICAL_CENTER);
             }
-            $ws->getRowDimension($r)->setRowHeight(max(30,$ws->getRowDimension($r)->getRowHeight()));
+            $ws->getStyle("A$r:U$r")->getFont()->setSize(11);
+            $ws->getRowDimension($r)->setRowHeight(max(36,$ws->getRowDimension($r)->getRowHeight()));
         }
+        // Insertar desde abajo antes de crear los comentarios de pasajeros.
+        foreach(array_reverse($plan['blocks']) as $block){
+            $ws->insertNewRowBefore($block['end']+2);
+        }
+        $offsets=[];
+        foreach($plan['blocks'] as $i=>$block){
+            for($row=$block['start']+1;$row<=$block['end']+1;$row++)$offsets[$row]=$i;
+            $r=$block['end']+2+$i;
+            $route=$summary[$i];
+            $ws->getRowDimension($r)->setRowHeight(24);
+            self::band($ws,"A$r:W$r");
+            $ws->getStyle("A$r:W$r")->getFont()->setSize(12);
+            foreach(FleetAverageService::DAYS as $d=>$day){
+                $a=Coordinate::stringFromColumnIndex(3*$d+1);
+                $b=Coordinate::stringFromColumnIndex(3*$d+2);
+                $ws->mergeCells("$a$r:$b$r")->setCellValue($a.$r,'TOTAL');
+                $ws->setCellValue([3*$d+3,$r],$route[$day]['total_pasajeros']);
+            }
+            $ws->getStyle("A$r:U$r")->getNumberFormat()->setFormatCode('#,##0');
+            $header=$block['header']+1+$i;
+            $ws->setCellValue("V$header","PROMEDIO\nPOR TURNO")->setCellValue("W$header","PROMEDIO\nPOR DÍA");
+            self::band($ws,"V$header:W$header");
+            $ws->setCellValue("V$r",$route['PROMEDIO_SEMANA'])->setCellValue("W$r",$route['TOTAL_SEMANA']/count(FleetAverageService::DAYS));
+            $ws->getStyle("V$r:W$r")->getNumberFormat()->setFormatCode('#,##0.00');
+            $ws->getStyle("V$r:W$r")->getFill()->getStartColor()->setRGB('11665D');
+        }
+        foreach(['V','W'] as $column)$ws->getColumnDimension($column)->setWidth(16);
         foreach($cells as $entry){
-            $coordinate=Coordinate::stringFromColumnIndex($entry['col']).$entry['row'];
+            $coordinate=Coordinate::stringFromColumnIndex($entry['col']).($entry['row']+$offsets[$entry['row']]);
             $ws->setCellValue($coordinate,$entry['value']);
             $ws->getStyle($coordinate)->getNumberFormat()->setFormatCode('#,##0');
             $ws->getStyle($coordinate)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
             $ws->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setRGB(self::COLORS[$entry['state']]);
             if($entry['comment']!=='')$ws->getComment($coordinate)->setAuthor('Ejecuttrans')->getText()->createTextRun($entry['comment']);
         }
-        $ws->freezePane('A1');self::layout($ws,PageSetup::PAPERSIZE_A4);$ws->getPageSetup()->setPrintArea('A1:U'.$cut);
+        $ws->freezePane('A1');self::layout($ws,PageSetup::PAPERSIZE_A4);$ws->getPageSetup()->setPrintArea('A1:W'.($cut+count($summary)));
     }
     private static function summary(Spreadsheet $book,array $summary,array $dates,array $counts): void {
         $ws=self::replaceSheet($book,'RESUMEN');self::layout($ws,PageSetup::PAPERSIZE_A3);
@@ -145,7 +173,7 @@ final class FleetAverageExportService {
         $ws->getPageSetup()->setRowsToRepeatAtTopByStartAndEnd(6,6)->setPrintArea('A1:G'.max(7,count($incidents)+6));
     }
     public static function save(Spreadsheet $book,Worksheet $sheet,array $plan,array $result,array $counts,string $output,array $names): void {
-        self::planning($sheet,$plan,$result['cells']);
+        self::planning($sheet,$plan,$result['cells'],$result['summary']);
         self::summary($book,$result['summary'],$plan['dates'],$counts);self::control($book,$result['incidents'],$names);
         $book->setActiveSheetIndex($book->getIndex($sheet));
         // Salida XLSX sin macros, conservando las demás hojas del cuadro original.
