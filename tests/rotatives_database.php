@@ -7,6 +7,7 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 $catalog=RouteRepository::settings();
 $names=array_column($catalog['codes'],0);
+ensure(in_array(['LINEA 19 BY PASS','L19LV','L19SD','','','L19'],$catalog['codes'],true),'Catálogo L19SD');
 foreach([$out,$back,'LINEA 19 BY PASS'] as $name)ensure(in_array($name,$names,true),'Catálogo actualizado: '.$name);
 $book=new Spreadsheet();
 $book->getActiveSheet()->setTitle('Hoja1')->fromArray($rows,null,'A1');
@@ -30,7 +31,7 @@ try {
         foreach($result['files'] as $name=>$contents)$zip->addFromString($name,$contents);
         $zip->close();
         ensure($zip->open($zipPath)===true && $zip->numFiles===14,'Reabrir ZIP con 14 archivos');
-        ensure(str_contains($zip->getFromName('2027-01-03_DOMINGO/LINEA 19 BY PASS.csv'),'flota;;;L19D'),'CSV domingo dentro del ZIP');
+        ensure(str_contains($zip->getFromName('2027-01-03_DOMINGO/LINEA 19 BY PASS.csv'),'flota;;;L19SD'),'CSV domingo dentro del ZIP');
         $zip->close();
     } finally {unlink($zipPath);}
 } finally {$book->disconnectWorksheets();unlink($path);}

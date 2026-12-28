@@ -12,6 +12,9 @@ foreach($cases as $i=>$case){
         $offset=$case['settings']['corridor']==='QUEVEDO'?0:4;
         $buses=$case['rows'][2][1]==='RH'?[3=>'088',4=>'014']:[1=>'011',2=>'012',3=>'013',4=>'014'];
         $case['expected']=explode('turno;',$case['expected'],2)[0];
+        if(in_array($case['settings']['day'],['SABADO','DOMINGO'],true)){
+            $case['expected']=explode('horario;',$case['expected'],2)[0]."horario;;;Sabado y Domingo\nflota;;;L19SD\n";
+        }
         foreach($buses as $tab=>$bus)$case['expected'].='turno;'.($offset+$tab).";L19;EJE$bus\n";
     }
     foreach([[],['rules'=>$rules]] as $config){

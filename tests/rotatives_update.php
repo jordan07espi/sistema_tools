@@ -36,7 +36,8 @@ foreach(['LUNES'=>['LV','2026-12-28','Lunes - Viernes'],'SABADO'=>['S','2027-01-
         ensure(str_contains($csv,'turno;14;L18;EJE088'),'El segundo sentido continúa tras el último turno activo, sin P/RH finales');
         ensure(str_contains($csv,'turno;26;L18;EJE013'),'Último Tab 26 con dos reservas finales omitidas');
         $csv19=$res['files']['LINEA 19 BY PASS.csv'];
-        ensure(str_contains($csv19,'flota;;;L19'.$suffix),'Código L19');
+        $header19=$day==='LUNES'?"Lunes - Viernes\nflota;;;L19LV":"Sabado y Domingo\nflota;;;L19SD";
+        ensure(str_contains($csv19,"horario;;;".$header19."\n"),'Horario y código L19');
         ensure(substr_count($csv19,'turno;')===4 && str_contains($csv19,'turno;4;L19;EJE004'),'L19 cuatro turnos');
         ensure(!$res['warnings'],'28 posiciones sin advertencia');
     }

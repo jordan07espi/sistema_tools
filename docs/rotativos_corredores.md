@@ -6,6 +6,8 @@ En Rotativos a CSV se puede elegir `Normal del día seleccionado`, `Usar horario
 
 Si se elige Todos los días, la selección se aplica a toda la semana. Para modificar un único feriado se debe seleccionar ese día. El ZIP identifica el horario alternativo y la selección queda guardada en el historial. No se requieren cambios en la base de datos. `tests/rotatives_schedule.php` verifica fechas, buses, SDF y semana completa.
 
+La línea 19 BY PASS usa `L19LV` de lunes a viernes y `L19SD` con el horario `Sabado y Domingo`, también al seleccionar cualquiera de los dos horarios alternativos. Para actualizar el catálogo existente desde phpMyAdmin, importar `database/rotatives_l19sd.sql`.
+
 Reglas por corredor vigentes
 
 | Corredor | Línea | Tabs |

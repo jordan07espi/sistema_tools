@@ -454,7 +454,7 @@ INSERT INTO `routes` (`id`, `name`, `normalized_name`, `code_weekdays`, `code_we
 (18, 'LINEA 23B.-  JUAN EULOGIO - 16 DE MARZO', 'LINEA 23B.- JUAN EULOGIO - 16 DE MARZO', 'L23BLV', '', 'L23BS', 'L23BD', 'L23B', 1, '2026-11-02 22:27:55'),
 (19, 'LINEA 18 VIA QUEVEDO KM8 - TERMINAL T.', 'LINEA 18 VIA QUEVEDO KM8 - TERMINAL T.', 'L18LV', '', 'L18S', 'L18D', 'L18', 1, '2026-11-18 15:36:05'),
 (20, 'LINEA 18 TERMINAL T. - VIA QUEVEDO KM8', 'LINEA 18 TERMINAL T. - VIA QUEVEDO KM8', 'L18LV', '', 'L18S', 'L18D', 'L18', 1, '2026-11-18 15:36:05'),
-(21, 'LINEA 19 BY PASS', 'LINEA 19 BY PASS', 'L19LV', '', 'L19S', 'L19D', 'L19', 1, '2026-11-18 15:36:05');
+(21, 'LINEA 19 BY PASS', 'LINEA 19 BY PASS', 'L19LV', 'L19SD', '', '', 'L19', 1, '2026-11-18 15:36:05');
 
 -- --------------------------------------------------------
 

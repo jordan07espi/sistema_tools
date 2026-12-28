@@ -169,11 +169,11 @@ final class RotativoService {
         $col=array_search($day,self::DAYS,true)*2;$busCol=$col+1;$files=[];$unified=[];
         foreach ($routes as $i=>$info) {
             $name=$info['route'];$id=self::canonicalRoute($name);$rule=$map[self::norm($name)]??$map[$id]??null;
-            // Python actualizado: códigos incorporados para ambas líneas, incluso
-            // cuando el catálogo todavía contiene nombres o códigos anteriores.
+            // Mantener los códigos operativos incluso con catálogos anteriores.
             if (preg_match('/^LINEA (18|19)(?:\s|\.|-|$)/',self::norm($name),$line)) {
-                $prefix='L'.$line[1];
-                $rule=['codigo'=>$prefix.'LV','sdf'=>'','sf'=>$prefix.'S','df'=>$prefix.'D','codRuta'=>$prefix];
+                $rule=$line[1]==='19'
+                    ? ['codigo'=>'L19LV','sdf'=>'L19SD','sf'=>'','df'=>'','codRuta'=>'L19']
+                    : ['codigo'=>'L18LV','sdf'=>'','sf'=>'L18S','df'=>'L18D','codRuta'=>'L18'];
             }
             if (!$rule){$warnings[]="{$name}: no está configurada en el catálogo de rutas.";continue;}
             if ($rule['codRuta']===''){$warnings[]="{$name}: sin codRuta.";continue;}

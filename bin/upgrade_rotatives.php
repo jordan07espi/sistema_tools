@@ -24,3 +24,4 @@ try {
     throw $e;
 }
 require __DIR__.'/upgrade_rotatives_corridors.php';
+$pdo->exec(file_get_contents(dirname(__DIR__).'/database/rotatives_l19sd.sql'));
