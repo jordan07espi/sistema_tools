@@ -12,6 +12,19 @@
 <div class="rounded-xl border border-blue-100 bg-blue-50 p-4 space-y-2">
 <label class="field">Horario a aplicar<select name="schedule_mode" class="input" aria-describedby="rotative-schedule-help"><option value="AUTO">Normal del día seleccionado</option><option value="SABADO">Usar horario de sábado</option><option value="DOMINGO">Usar horario de domingo / feriado</option></select></label>
 <p id="rotative-schedule-help" class="text-sm text-blue-800" aria-live="polite">Se usa el horario normal de cada día. Las rutas con código compartido SDF mantienen «Sabado y Domingo».</p>
+<fieldset id="weekday-codes" class="border-t border-blue-100 pt-3">
+<legend class="text-sm font-semibold text-blue-900">Códigos de flota de lunes a viernes</legend>
+<div class="grid sm:grid-cols-2 gap-4">
+<?php foreach(\App\Services\RotativoService::WEEKDAY_CODES as $line=>$options): ?>
+<label class="field">Línea <?=$line?>
+<select name="weekday_<?=$line?>" class="input" required>
+<option value="">Selecciona un código</option>
+<?php foreach($options as $code): ?><option value="<?=$code?>"><?=$code?></option><?php endforeach; ?>
+</select></label>
+<?php endforeach; ?>
+</div>
+<p class="text-xs text-gray-600 mt-2">La selección de la línea 18 se aplica a ambos sentidos. Los fines de semana y feriados conservan sus propios códigos.</p>
+</fieldset>
 <p class="text-xs text-gray-600">La fecha, los buses y los turnos corresponden al día a procesar. Solo cambian el horario y el código de flota. Si seleccionas «Todos los días», el horario elegido se aplica a toda la semana; para un feriado aislado, selecciona ese día.</p>
 </div>
 <div class="flex items-start gap-3 rounded-lg border border-green-200 bg-green-50 p-3"><i class="fa-solid fa-database text-green-700 mt-1"></i><div><p class="font-semibold text-green-800 text-sm">Códigos de rutas integrados</p><p class="text-sm text-green-700">No necesitas cargar CODIGO_RUTA.xlsx. <?php if(Auth::user()['role']==='administrador'): ?><a href="<?=Http::e(Http::url('/rutas'))?>" class="font-bold underline">Consultar rutas</a><?php endif;?></p></div></div>
@@ -20,6 +33,6 @@
 <?php else: ?><p class="text-sm text-gray-500">No tienes permisos para generar archivos.</p><?php endif; ?>
 <div id="rotative-results" class="hidden mt-7 border-t pt-6"><h3 class="font-bold text-lg">Resultados</h3><p id="rotative-summary" class="text-sm text-gray-500 mt-1"></p><div id="rotative-files" class="flex flex-wrap gap-3 mt-4"></div><div id="rotative-warnings" class="text-sm text-amber-700 mt-4 space-y-1"></div></div>
 </section>
-<aside class="bg-white border border-gray-200 shadow-sm rounded-xl p-5"><h3 class="font-bold text-gray-800 mb-3"><i class="fa-solid fa-list-check text-blue-600 mr-2"></i>Reglas aplicadas</h3><div class="text-sm text-gray-600 space-y-3"><p><strong>23A / Quevedo:</strong> turnos 4 al 6.</p><p><strong>Línea 19 BY PASS</strong> usa los turnos 1 al 4 en Quevedo y 5 al 8 en Santa Martha.</p><p><strong>23B / Santa Martha:</strong> turnos 6 al 10.</p><p><strong>Fines de semana:</strong> códigos SDF, SF y DF.</p><p>P y RH reservan su Tab en los rangos especiales, pero no generan filas. Se respetan reemplazos (88R, 19R).</p><p><strong>Línea 18:</strong> VIA QUEVEDO KM8 - TERMINAL T. y el sentido de regreso se unifican en LINEA 18.csv. El segundo sentido continúa después del último turno exportado del primero; las filas P/RH al final no crean saltos. La cantidad de turnos depende del día. También se aceptan los nombres anteriores.</p><p>La línea 18 usa L18LV/L18S/L18D. La línea 19 usa L19LV de lunes a viernes y L19SD para el horario de sábado y domingo.</p><p>Si eliges todos los días, el ZIP tendrá una carpeta por fecha.</p></div></aside>
+<aside class="bg-white border border-gray-200 shadow-sm rounded-xl p-5"><h3 class="font-bold text-gray-800 mb-3"><i class="fa-solid fa-list-check text-blue-600 mr-2"></i>Reglas aplicadas</h3><div class="text-sm text-gray-600 space-y-3"><p><strong>23A / Quevedo:</strong> turnos 4 al 6.</p><p><strong>Línea 19 BY PASS</strong> usa los turnos 1 al 4 en Quevedo y 5 al 8 en Santa Martha.</p><p><strong>23B / Santa Martha:</strong> turnos 6 al 10.</p><p><strong>Fines de semana:</strong> códigos SDF, SF y DF.</p><p>P y RH reservan su Tab en los rangos especiales, pero no generan filas. Se respetan reemplazos (88R, 19R).</p><p><strong>Línea 18:</strong> VIA QUEVEDO KM8 - TERMINAL T. y el sentido de regreso se unifican en LINEA 18.csv. El segundo sentido continúa después del último turno exportado del primero; las filas P/RH al final no crean saltos. La cantidad de turnos depende del día. También se aceptan los nombres anteriores.</p><p>La línea 18 usa L18S el sábado y L18D el domingo. La línea 19 usa L19LV de lunes a viernes y L19SD para el horario de sábado y domingo.</p><p>Si eliges todos los días, el ZIP tendrá una carpeta por fecha.</p></div></aside>
 </div>
 <?php $js='rotatives'; ?>

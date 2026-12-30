@@ -9,6 +9,7 @@ final class RotativoController {
         Auth::requirePermission('rotatives.generate');Http::verifyCsrf();$source=null;$zipPath=null;
         try {
             $settings=['day'=>(string)($_POST['day']??''),'corridor'=>(string)($_POST['corridor']??''),'start_date'=>(string)($_POST['start_date']??''),'schedule_mode'=>RotativoService::norm((string)($_POST['schedule_mode']??'AUTO'))];
+            $settings+=RotativoService::weekdayCodes($settings,$_POST);
             $source=Files::upload('rotativo');
             $result=RotativoService::runWithDatabase($source,$settings);
             [$zipPath,$relative]=Files::exportPath('zip');$zip=new \ZipArchive();

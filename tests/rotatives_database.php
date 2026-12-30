@@ -6,6 +6,20 @@ use App\Services\RotativoService;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 $catalog=RouteRepository::settings();
+$line17='LINEA 17 UTE ,QUEZADA -PORTAL';
+$selectionRows=array_merge(block($line17,2),block($out,2),block($back,2));
+foreach(['L17ABLV','L17-11U'] as $c17)foreach(['L18LV','L18-23'] as $c18){
+    $choice=['weekday_17'=>$c17,'weekday_18'=>$c18];
+    foreach(['AUTO'=>[$c17,$c18],'SABADO'=>['L17ABS','L18S'],'DOMINGO'=>['L17ABD','L18D']] as $mode=>[$a,$b]){
+        $csvs=RotativoService::generate($selectionRows,$catalog['codes'],$settings+$choice+['schedule_mode'=>$mode],$catalog)['files'];
+        ensure(str_contains($csvs[$line17.'.csv'],"flota;;;$a\nturno;1;L17AB;"),'Código línea 17 '.$a);
+        ensure(str_contains($csvs['LINEA 18.csv'],"flota;;;$b\nturno;1;L18;") && str_contains($csvs['LINEA 18.csv'],'turno;4;L18;'),'Ambos sentidos línea 18 '.$b);
+    }
+}
+foreach([[],['weekday_17'=>'L17-11U'],['weekday_17'=>'L18LV','weekday_18'=>'L18LV']] as $invalid){
+    try{RotativoService::weekdayCodes($settings,$invalid);throw new RuntimeException('Selección inválida aceptada');}
+    catch(InvalidArgumentException $e){}
+}
 $names=array_column($catalog['codes'],0);
 ensure(in_array(['LINEA 19 BY PASS','L19LV','L19SD','','','L19'],$catalog['codes'],true),'Catálogo L19SD');
 foreach([$out,$back,'LINEA 19 BY PASS'] as $name)ensure(in_array($name,$names,true),'Catálogo actualizado: '.$name);

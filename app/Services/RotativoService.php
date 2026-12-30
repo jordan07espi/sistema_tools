@@ -3,6 +3,21 @@ declare(strict_types=1);
 namespace App\Services;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 final class RotativoService {
+    public const WEEKDAY_CODES=[17=>['L17ABLV','L17-11U'],18=>['L18LV','L18-23']];
+
+    public static function weekdayCodes(array $settings,array $input): array {
+        $schedule=self::scheduleDay($settings,self::norm($settings['day']??''));
+        if(in_array($schedule,['SABADO','DOMINGO'],true))return [];
+        $selected=[];
+        foreach(self::WEEKDAY_CODES as $line=>$options){
+            $key='weekday_'.$line;
+            if(!in_array($input[$key]??null,$options,true)){
+                throw new \InvalidArgumentException("Selecciona el código de lunes a viernes de la línea $line.");
+            }
+            $selected[$key]=$input[$key];
+        }
+        return $selected;
+    }
     private const DAYS=['LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO','DOMINGO'];
     private const MONTHS=['ENERO'=>1,'FEBRERO'=>2,'MARZO'=>3,'ABRIL'=>4,'MAYO'=>5,'JUNIO'=>6,'JULIO'=>7,'AGOSTO'=>8,'SEPTIEMBRE'=>9,'OCTUBRE'=>10,'NOVIEMBRE'=>11,'DICIEMBRE'=>12];
     private const UNIFIED_18=[
@@ -149,6 +164,10 @@ final class RotativoService {
         $day=self::norm($settings['day']??'');$corridor=self::norm($settings['corridor']??'');
         if (!in_array($day,self::DAYS,true))throw new \InvalidArgumentException('Día no válido.');
         $scheduleDay=self::scheduleDay($settings,$day);
+        $weekdayCodes=self::weekdayCodes($settings,$settings+[
+            'weekday_17'=>self::WEEKDAY_CODES[17][0],
+            'weekday_18'=>self::WEEKDAY_CODES[18][0],
+        ]);
         if (!in_array($corridor,['QUEVEDO','SANTA MARTHA'],true))throw new \InvalidArgumentException('Corredor no válido.');
         $start=(string)($settings['start_date']??'');
         $startDate=\DateTimeImmutable::createFromFormat('!Y-m-d',$start);
@@ -176,6 +195,9 @@ final class RotativoService {
                     : ['codigo'=>'L18LV','sdf'=>'','sf'=>'L18S','df'=>'L18D','codRuta'=>'L18'];
             }
             if (!$rule){$warnings[]="{$name}: no está configurada en el catálogo de rutas.";continue;}
+            if($weekdayCodes && preg_match('/^LINEA (17|18)(?:\s|\.|-|$)/',self::norm($name),$match)){
+                $rule['codigo']=$weekdayCodes['weekday_'.$match[1]];
+            }
             if ($rule['codRuta']===''){$warnings[]="{$name}: sin codRuta.";continue;}
             [$code,$horario]=self::codeForDay($rule,$scheduleDay);
             if ($code===''){$warnings[]="{$name}: no tiene código para el horario de {$scheduleDay}.";continue;}
